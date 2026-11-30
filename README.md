@@ -1,3 +1,5 @@
+> **보관됨 (2026-11-30): 이 저장소는 더 이상 유지보수하지 않습니다. 참고용으로만 남겨 둡니다.** AI 답변 관찰(API 모델 기준)·사이트 진단 등 일부 구조는 실제 운영에서 대체되었으며, 보안·의존성 업데이트도 적용되지 않습니다. 새로 설치하기 전에 이 점을 고려하세요.
+
 # Brand Search OS Community
 
 **0.1.0-beta.1 — 한 팀이 직접 설치해 사용하는 베타입니다.** [검증 범위와 로컬 테스트](docs/BETA.md) · [자동 검사](https://github.com/passeth/brand-search-os-community/actions/workflows/beta-check.yml)
