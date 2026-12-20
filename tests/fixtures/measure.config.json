@@ -1,0 +1,8 @@
+{
+  "brandNames": ["예시자전거 | Example Bikes"],
+  "ownDomains": ["https://www.bike-repair.example"],
+  "competitors": ["바퀴살공방"],
+  "country": "KR",
+  "language": "ko",
+  "engines": ["chatgpt", "gemini", "ai_mode", "ai_overviews", "perplexity"]
+}

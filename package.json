@@ -12,6 +12,7 @@
     "setup:check": "node --import tsx scripts/check-setup.ts",
     "setup:sql": "node scripts/setup-sql.mjs",
     "setup:secrets": "node scripts/setup-secrets.mjs",
+    "measure": "node --import tsx scripts/treg-measure.ts",
     "test:local": "node --import tsx scripts/local-smoke.ts",
     "test:db": "bash scripts/check-migrations.sh"
   },

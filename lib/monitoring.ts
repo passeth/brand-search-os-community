@@ -1,4 +1,5 @@
 import type {Brand, Observation} from './types';
+import {entityAliases,nameMentioned,nameOffsets} from './names';
 import {cohortKey} from './cohort';
 import {observationEngines,observationModel,observationProtocol,type ObservationEngine} from './model-config';
 import {comparisonKey,entityDomains,sourceBelongs,type Grounding} from './grounding';
@@ -12,27 +13,12 @@ export type MonitorRun = {id:string;brand_id:string;prompt_id:string;prompt:stri
 export type EntityMention = {name:string;count:number;firstPosition:number|null;order:number|null};
 export type Measurement = {version:'mentions-v1'|'grounding-v2';quality?:'complete'|'incomplete';protocol?:string;engine?:string;cohort?:string;mentioned:boolean;scope:'discovery'|'branded';entities:EntityMention[];webSearch:boolean;citations:number[]|null;comparisonKey:string;grounding?:Grounding};
 
-export function entityAliases(name:string) {
-  return [...new Set(name.split(/[·|]/).map(v=>v.trim()).filter(v=>v.length>=2))];
-}
-
-function offsets(text:string,name:string) {
-  const found = new Set<number>();
-  for (const alias of entityAliases(name)) {
-    const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-    // Latin names match whole words, so ACME is not found in "acmeology". Only Latin letters and digits count
-    // as part of the word: Korean attaches particles directly ("ACME는"), and that is still the name.
-    const pattern = /^[\x00-\x7F]+$/.test(alias) ? `(?<![\\p{Script=Latin}\\p{N}])${escaped}(?![\\p{Script=Latin}\\p{N}])` : escaped;
-    for (const match of text.matchAll(new RegExp(pattern,'giu'))) found.add(match.index!);
-  }
-  return [...found].sort((a,b)=>a-b);
-}
-
-export function brandMention(answer:string,name:string) {return offsets(answer,name).length>0;}
+export {entityAliases};
+export const brandMention=nameMentioned;
 
 export function measureAnswer(answer:string,prompt:string,brand:Pick<Brand,'name'|'competitors'>):Measurement {
   const names = [...new Set([brand.name,...brand.competitors].map(v=>v.trim()).filter(Boolean))];
-  const entities = names.map(name=>{const positions=offsets(answer,name);return {name,count:positions.length,firstPosition:positions[0]??null,order:null} as EntityMention;});
+  const entities = names.map(name=>{const positions=nameOffsets(answer,name);return {name,count:positions.length,firstPosition:positions[0]??null,order:null} as EntityMention;});
   const ordered = entities.filter(e=>e.firstPosition!==null).sort((a,b)=>a.firstPosition!-b.firstPosition!);
   ordered.forEach((e,i)=>{e.order=i+1;});
   return {version:'mentions-v1',mentioned:entities[0]?.count>0,scope:names.some(n=>brandMention(prompt,n))?'branded':'discovery',entities,webSearch:false,citations:null,comparisonKey:JSON.stringify(names)};
