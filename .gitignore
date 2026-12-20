@@ -9,3 +9,5 @@ research/
 .vercel
 supabase-install.sql
 treg-results/
+# Filled-in company files. Never commit these; operating-kit/ holds the blank templates.
+my-business/

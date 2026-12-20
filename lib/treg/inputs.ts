@@ -1,4 +1,4 @@
-// Reads the fixed questions and settings an owner keeps in my-operating-kit/.
+// Reads the fixed questions and settings an owner keeps in my-business/.
 import {hostname} from '../grounding';
 import {engineOrder,isBranded,maxQuestions,measurementEngines,type MeasurementEngine} from '../measurement';
 import {entityAliases} from '../names';

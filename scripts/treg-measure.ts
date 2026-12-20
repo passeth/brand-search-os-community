@@ -15,8 +15,8 @@ const help=`Treg로 고정 질문을 측정합니다.
   npm run measure -- --cap 0.20           실제로 측정합니다. 0.20달러를 넘기 전에 멈춥니다
   npm run measure -- --cap 0.20 --resume <폴더 이름>   멈춘 측정을 이어서 합니다
 
-  --questions <파일>   기본값 my-operating-kit/questions.md
-  --config <파일>      기본값 my-operating-kit/measure.config.json
+  --questions <파일>   기본값 my-business/questions.md
+  --config <파일>      기본값 my-business/measure.config.json
   --engines <목록>     쉼표로 구분한 엔진만 측정합니다 (예: chatgpt,gemini)
   --max-calls <수>     유료 호출 수의 상한. 다시 시도한 호출도 셉니다
   --retry-failed       이어서 할 때 실패한 항목을 한 번 더 시도합니다
@@ -30,7 +30,7 @@ const exec:Exec=(args,input)=>new Promise(resolve=>{
  child.stdin?.end(input??'');
 });
 const read=(path:string,what:string)=>{
- if(!existsSync(path))throw new UserError(`${what}을(를) 찾지 못했습니다: ${path}\n운영 키트를 먼저 복사하세요: cp -R operating-kit my-operating-kit`);
+ if(!existsSync(path))throw new UserError(`${what}을(를) 찾지 못했습니다: ${path}\n운영 키트를 먼저 복사하세요: cp -R operating-kit my-business`);
  return readFileSync(path,'utf8');
 };
 const number=(value:string|undefined,name:string,integer=false)=>{
@@ -56,9 +56,9 @@ async function main(){
   if(values.questions||values.config||values.engines)throw new UserError('이어서 할 때는 처음 정한 질문과 설정을 그대로 씁니다. --questions, --config, --engines를 빼고 실행하세요.');
   folder=join(out,values.resume);plan=JSON.parse(read(join(folder,'plan.json'),'이어서 할 측정'));
  }else{
-  const config=parseConfig(read(values.config??'my-operating-kit/measure.config.json','설정 파일'));
+  const config=parseConfig(read(values.config??'my-business/measure.config.json','설정 파일'));
   if(values.engines)config.engines=parseConfig(JSON.stringify({...config,engines:values.engines.split(',')})).engines;
-  const parsed=parseQuestions(read(values.questions??'my-operating-kit/questions.md','질문 파일'),config.brandNames);warnings=parsed.warnings;
+  const parsed=parseQuestions(read(values.questions??'my-business/questions.md','질문 파일'),config.brandNames);warnings=parsed.warnings;
   const now=new Date();
   plan={run_id:`${now.toLocaleDateString('sv-SE')}-${randomBytes(3).toString('hex')}`,created_at:now.toISOString(),config,questions:parsed.questions};folder=join(out,plan.run_id);
  }
