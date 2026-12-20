@@ -41,3 +41,21 @@ test('local Supabase is allowed only on loopback HTTP addresses',()=>{
  assert.equal(publicSetupIssues({...publicEnv,NEXT_PUBLIC_SUPABASE_URL:'http://remote.example.com'}).length,1);
  assert.equal(publicSetupIssues({...publicEnv,NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1.attacker.test'}).length,1);
 });
+
+import {mkdirSync,readdirSync} from 'node:fs';
+test('one-paste install SQL contains every migration once, in filename order, in one transaction',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'search-sql-test-'));
+ try{
+  mkdirSync(join(dir,'supabase/migrations'),{recursive:true});
+  const files=readdirSync('supabase/migrations').filter(f=>f.endsWith('.sql')).sort();
+  for(const f of files)writeFileSync(join(dir,'supabase/migrations',f),readFileSync(join('supabase/migrations',f)));
+  const result=spawnSync(process.execPath,[resolve('scripts/setup-sql.mjs')],{cwd:dir,encoding:'utf8'});assert.equal(result.status,0,result.stderr);
+  const sql=readFileSync(join(dir,'supabase-install.sql'),'utf8');
+  assert.deepEqual([...sql.matchAll(/^-- (\d+_\w+\.sql)$/gm)].map(m=>m[1]),files);
+  assert.equal(sql.match(/^begin;$/gm)?.length,1);assert.match(sql,/\ncommit;\n$/);
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
+test('dependencies use real version ranges, not floating tags',()=>{
+ const p=JSON.parse(readFileSync('package.json','utf8'));
+ for(const [name,range] of Object.entries({...p.dependencies,...p.devDependencies}))assert.match(String(range),/^[\^~]?\d+\.\d+\.\d+/,name);
+});
