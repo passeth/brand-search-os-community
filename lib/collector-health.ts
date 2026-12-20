@@ -1,6 +1,7 @@
 import {createGateway} from 'ai';
 
 const failures = {
+  not_connected: {status:503,message:'AI Gateway가 연결되어 있지 않습니다. API 측정과 AI 초안은 선택 기능입니다. 사이트 진단, 개선 과제, 외부 AI 답변 기록은 연결 없이 사용할 수 있습니다.'},
   credits_exhausted: {status:402,message:'AI Gateway 잔액이 0 이하라 수집을 중단했습니다. Vercel AI Gateway에서 크레딧을 충전한 뒤 다시 실행하세요.'},
   credits_unavailable: {status:503,message:'AI Gateway 잔액을 확인하지 못해 수집을 중단했습니다. Gateway 인증·연결·크레딧 상태를 확인한 뒤 다시 실행하세요.'},
   authentication: {status:503,message:'AI 수집 인증에 실패했습니다. 서버의 AI Gateway 인증 설정과 접근 권한을 확인하세요.'},
@@ -61,6 +62,16 @@ export function classifyCollectorError(error:unknown):SafeCollectorError {
     current=field(current,'cause');
   }
   return collectorError(fallback);
+}
+
+/** A credential exists. This proves neither balance nor model access. Vercel sends its OIDC token as a request header. */
+export function gatewayConfigured(request?:Pick<Request,'headers'>,env:Record<string,string|undefined>=process.env):boolean {
+  return !!(env.AI_GATEWAY_API_KEY?.trim()||env.VERCEL_OIDC_TOKEN?.trim()||request?.headers.get('x-vercel-oidc-token')?.trim());
+}
+export type AiStatus={state:'not_connected'|'unavailable'|'ready';message:string;cronConfigured:boolean};
+export function notConnectedResponse():Response {
+  const {code,message,status}=collectorError('not_connected');
+  return Response.json({error:message,code},{status});
 }
 
 // getCredits is a read-only metadata call, not generation. Bound the transport, with no retries.

@@ -1,6 +1,6 @@
 import {authorize,apiError} from '@/lib/auth';
 import {collectObservation} from '@/lib/observe';
-import {preflightCollectorCredits,classifyCollectorError} from '@/lib/collector-health';
+import {gatewayConfigured,notConnectedResponse,preflightCollectorCredits,classifyCollectorError} from '@/lib/collector-health';
 import {isObservationEngine} from '@/lib/model-config';
 export const runtime='nodejs';
 export const maxDuration=60;
@@ -19,6 +19,7 @@ export async function POST(request:Request) {
   const {data:brand}=await client.from('seo_brands').select('*').eq('id',brandId).single();
   if(!brand)throw new Error('브랜드를 찾을 수 없습니다.');
   if(!brand.language||brand.language==='und'||(promptId&&promptLanguage!==brand.language))throw new Error('사이트 언어와 질문 언어를 확인하세요. 기존 질문은 검토 후 수정 저장해야 합니다.');
+  if(!gatewayConfigured(request))return notConnectedResponse();
   const credits=await preflightCollectorCredits();
   if(!credits.ok)return Response.json({error:credits.error.message,code:credits.error.code},{status:credits.error.status});
   const quota=await client.rpc('seo_reserve_audit');

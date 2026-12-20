@@ -43,6 +43,10 @@ try{
  assert.equal(revised.revision,2);assert.equal(revised.status,'review');
  assert.equal(check(await member.client.from('seo_content_versions').select('*').eq('content_id',content.id)).data!.length,1);
  check(await admin.from('seo_monitor_credentials').insert({singleton:true,secret_hash:createHash('sha256').update(app.CRON_SECRET!).digest('hex')}));
+ const cron=()=>fetch(origin.origin+'/api/cron/monitor',{headers:{Authorization:`Bearer ${app.CRON_SECRET}`}});
+ const idle=await cron();assert.equal(idle.status,200,'No enabled schedule is a normal day, not an error');assert.equal((await idle.json()).code,'no_enabled_schedule');
+ assert.equal((await fetch(origin.origin+'/api/ai-status')).status,401);
+ const ai=await fetch(origin.origin+'/api/ai-status',{headers:{Authorization:`Bearer ${member.token}`}});assert.equal(ai.status,200);assert.equal((await ai.json()).state,'not_connected');
  // Eligible work exists, but a server started without Gateway credentials must not claim it.
  const prompt=check(await member.client.from('seo_prompts').insert({brand_id:brandId,prompt:'Synthetic English question for preflight?',intent:'compare'}).select().single()).data;
  assert.equal(prompt.language,'en','Prompt language must inherit the explicit site language');
@@ -52,9 +56,10 @@ try{
  assert.equal((await fetch(origin.origin+'/api/cron/monitor')).status,401);
  assert.equal(check(await admin.from('seo_monitor_runs').select('status').eq('id',stale.id).single()).data!.status,'running','Unauthorized HTTP must not reap');
  assert.ok((await userClient().rpc('seo_reap_monitor_runs',{p_secret:'wrong'})).error,'Wrong cleanup credential must fail');
- const monitor=await fetch(origin.origin+'/api/cron/monitor',{headers:{Authorization:`Bearer ${app.CRON_SECRET}`}});
+ for(const [path,body] of [['prompts',{}],['observe',{promptId:prompt.id}],['strategy',{mode:'ai'}],['content',{keyword:'sample topic',title:'Fixture'}]] as const){const r=await post(path,{brandId,...body});assert.equal(r.status,503,path);assert.equal((await r.json()).code,'not_connected',path);}
+ const monitor=await cron();
  assert.equal(monitor.status,503,'Unconfigured Gateway must fail closed, not claim or generate');
- const result=await monitor.json();assert.equal(result.code,'credits_unavailable');assert.equal(result.claimed,0);assert.equal(result.reaped,1);
+ const result=await monitor.json();assert.equal(result.code,'not_connected');assert.equal(result.claimed,0);assert.equal(result.reaped,1);
  const jobsAfter=check(await admin.from('seo_monitor_runs').select('id,status,finished_at').eq('brand_id',brandId!)).data!;
  assert.deepEqual(jobsAfter.map(r=>r.id).sort(),jobsBefore.map(r=>r.id).sort(),'Preflight failure must not create jobs');
  assert.equal(jobsAfter.find(r=>r.id===stale.id)?.status,'failed');assert.ok(jobsAfter.find(r=>r.id===stale.id)?.finished_at);
@@ -62,7 +67,7 @@ try{
  assert.equal(check(await userClient().rpc('seo_reap_monitor_runs',{p_secret:app.CRON_SECRET})).data,0,'Cleanup-only RPC remains idempotent');
  assert.equal((await fetch(origin.origin+'/api/cron/google')).status,401);
  const google=await fetch(origin.origin+'/api/cron/google',{headers:{Authorization:`Bearer ${app.CRON_SECRET}`}});assert.equal(google.status,200,await google.text());
- console.log('PASS real local Auth sign-in, membership/RLS, brand keywords, Next API authorization, fixture-backed strategy, optimization, task/content persistence, versions, missing-credit fail-closed worker, no new claims, authenticated stale cleanup and empty Google worker.');
+ console.log('PASS real local Auth sign-in, membership/RLS, brand keywords, Next API authorization, fixture-backed strategy, optimization, task/content persistence, versions, not-connected AI status, quiet idle worker, fail-closed worker with an enabled schedule, no new claims, authenticated stale cleanup and empty Google worker.');
  console.log('Not tested: external AI/Google, live site crawl, browser login, remote deployment or time-triggered scheduling.');
 }finally{
  if(brandId){

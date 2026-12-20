@@ -49,6 +49,8 @@ do $$declare n integer; begin
  n=public.seo_reap_monitor_runs(repeat('test-fixture',4));
  if n<>1 then raise exception 'Expected one abandoned run reaped, got %',n; end if;
  if public.seo_reap_monitor_runs(repeat('test-fixture',4))<>0 then raise exception 'Repeated cleanup changed more jobs'; end if;
+ begin perform public.seo_enabled_schedule_count('wrong');raise exception 'Wrong schedule credential accepted'; exception when raise_exception then if sqlerrm<>'UNAUTHORIZED' then raise; end if;end;
+ if public.seo_enabled_schedule_count(repeat('test-fixture',4))<>3 then raise exception 'Enabled schedule count is wrong'; end if;
 end$$;
 reset role;
 do $$begin
@@ -56,6 +58,7 @@ do $$begin
  if not exists(select 1 from public.seo_monitor_runs where id='40000000-0000-0000-0000-000000000001' and status='failed' and finished_at is not null) then raise exception 'Abandoned run was not closed'; end if;
  if not exists(select 1 from public.seo_monitor_runs where id='40000000-0000-0000-0000-000000000002' and status='running' and finished_at is null) then raise exception 'Recent run was incorrectly closed'; end if;
  if exists(select 1 from public.seo_observations) then raise exception 'Cleanup created observations'; end if;
+ if has_function_privilege('authenticated','public.seo_enabled_schedule_count(text)','EXECUTE') then raise exception 'Schedule count exposed to authenticated role'; end if;
  if has_function_privilege('authenticated','public.seo_reap_monitor_runs(text)','EXECUTE') then raise exception 'Cleanup exposed to authenticated role'; end if;
 end$$;
 set role anon;
