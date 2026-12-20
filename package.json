@@ -17,22 +17,25 @@
   "dependencies": {
     "@ai-sdk/google": "^4.0.98",
     "@ai-sdk/openai": "4.0.95",
-    "@supabase/supabase-js": "latest",
+    "@supabase/supabase-js": "^2.118.0",
     "ai": "^7.0.142",
-    "cheerio": "latest",
-    "ipaddr.js": "latest",
-    "lucide-react": "latest",
-    "next": "latest",
-    "react": "latest",
-    "react-dom": "latest",
+    "cheerio": "^1.2.0",
+    "ipaddr.js": "^2.5.0",
+    "lucide-react": "^1.57.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "robots-parser": "^3.0.1"
   },
   "devDependencies": {
-    "@types/node": "latest",
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "tsx": "latest",
-    "typescript": "latest"
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   },
   "engines": {
     "node": ">=22.6.0"
