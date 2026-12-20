@@ -291,6 +291,8 @@ textarea { resize: vertical; min-height: 88px; line-height: 1.8; }
 .prompt-card { display: flex; align-items: center; gap: var(--space-3); width: 100%; padding: var(--space-4); margin-top: var(--space-4); border: var(--stroke); border-radius: var(--radius-sm); background: var(--sky); color: var(--ink); text-align: left; font-size: var(--text-sm); line-height: 1.8; }
 .prompt-card span { flex: 1; }
 .padded .method-note { margin-top: var(--space-6); padding: var(--space-4); border-radius: var(--radius-sm); }
+.panel.padded.answer-record { margin-bottom: var(--space-6); }
+.answer-record .method-note { margin: var(--space-4) 0; }
 .full-span { grid-column: 1/-1; }
 .answer, .strategy-content { margin: var(--space-5) 0; font: 500 var(--text-base)/1.95 var(--font-ui); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
 .strategy-content { padding: 0 var(--space-8) var(--space-8); }

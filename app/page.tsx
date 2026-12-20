@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState,useRef, useCallback} from 'react';
 import {ArrowUpRight,ArrowRight,Plus,Search,LayoutDashboard,Globe2,ListChecks,MessageSquareText,Layers3,Check,LogOut,RefreshCw,Download,ShieldCheck,Target,FileText,ExternalLink,X,LoaderCircle,AlertCircle,Command,Activity,Sparkles} from 'lucide-react';
-import {db} from '@/lib/supabase';
+import {browserDb} from '@/lib/supabase';
 import {publicSetupIssues} from '@/lib/setup';
 import {LoginCard} from './login-card';
 import {MonitorWorkspace} from './monitor-workspace';
@@ -31,7 +31,7 @@ export default function Home(){
  return <Workspace/>;
 }
 function Workspace(){
- const [client]=useState(()=>db());
+ const [client]=useState(()=>browserDb());
  const [session,setSession]=useState<Session|null>(null),[ready,setReady]=useState(false),[member,setMember]=useState(false),[membershipReady,setMembershipReady]=useState(false),[view,setView]=useState('overview'),[brands,setBrands]=useState<Brand[]>([]),[selected,setSelected]=useState(''),[audits,setAudits]=useState<Audit[]>([]),[tasks,setTasks]=useState<Task[]>([]),[observations,setObservations]=useState<Observation[]>([]),[strategy,setStrategy]=useState(''),[busy,setBusy]=useState(''),[notice,setNotice]=useState(''),[editing,setEditing]=useState(''),[modal,setModal]=useState(false),[query,setQuery]=useState(''),[statusFilter,setStatusFilter]=useState('all');
  const [aiStatus,setAiStatus]=useState<AiStatus|null>(null);
  const [prompts,setPrompts]=useState<Prompt[]>([]),[dataRevision,setDataRevision]=useState(0);

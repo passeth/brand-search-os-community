@@ -6,6 +6,8 @@ const brand:Brand={id:'b',name:'ACME · 샘플사',domain:'https://acme.example'
 function observation(prompt:string,answer:string,time:string):Observation{return {id:time,brand_id:'b',prompt,answer,platform:'Gemini API',source_url:'',mentioned:brandMention(answer,brand.name),source_kind:'model_api',model:'google/gemini-2.5-flash-lite',observed_at:time,measurement:measureAnswer(answer,prompt,brand)};}
 test('name matching does not mistake English substrings for a brand and handles Korean particles',()=>{
  assert.equal(brandMention('acmeology',brand.name),false);assert.equal(brandMention('샘플사의 제조 공정',brand.name),true);assert.equal(brandMention('ACME is listed.',brand.name),true);
+ for(const text of ['ACME는 제조사입니다.','추천 업체는 ACME와 비교사입니다.','대표적으로 ACME를 꼽습니다.','(ACME)'])assert.equal(brandMention(text,brand.name),true,text);
+ for(const text of ['acme2는 다른 회사입니다.','ACMEé는 다른 이름입니다.','megaACME는 다른 회사입니다.'])assert.equal(brandMention(text,brand.name),false,text);
 });
 test('comparison uses text order only and marks named questions as prompted',()=>{
  const m=measureAnswer('비교사 다음 샘플사. 샘플사를 확인하세요.','샘플사와 비교사 비교',brand);
