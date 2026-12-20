@@ -1,55 +1,79 @@
-# 에이전트용 설치·개발 절차
+# 에이전트용 설치·작업 절차
 
-## 입력을 먼저 구분
+## 기본값은 최소 설치입니다
 
-사용자에게 필요한 정보는 새 저장소/배포 대상, 팀용 Supabase 프로젝트, 분석 대상 사이트, 최초 관리자 이메일, Google 데이터 연결 여부입니다. 이미 제공된 값은 반복해서 묻지 않습니다. 비밀번호·클라이언트 비밀키를 대화에 요구하지 말고 비밀 환경변수 입력 절차를 이용합니다.
+사용자가 설치를 요청하면 **GitHub 비공개 사본, 새 Supabase 프로젝트, 로컬 실행, 첫 진단**까지만 진행합니다. 아래는 사용자가 따로 요청할 때만 합니다.
 
-도구 배포 주소는 APP_URL, 분석 대상은 seo_brands.domain입니다. Google 속성은 분석 대상에 속해야 합니다. GitHub 공개 저장소에는 운영 데이터가 없어야 합니다.
+- Vercel 배포
+- Google 연결
+- AI Gateway, API 측정, AI 초안
+- 예약 수집
+- 홈페이지 수정이나 글 게시
 
-## 안전한 실행 순서
+연결하지 않은 기능은 오류가 아니라 "선택 안 함"으로 보고합니다.
 
-1. 로컬 AGENTS.md와 설치 문서, Git 상태, 원격 저장소, Vercel 연결 프로젝트를 확인합니다.
-2. `.env.example`의 이름만 읽고 비밀값은 출력하지 않습니다. 회사 운영 체크아웃이나 다른 설치의 `.vercel`을 복사하지 않습니다.
-3. 기본 설치·AI·Google 단계를 분리합니다. `npm run setup:check`와 선택 옵션 `-- --ai`, `-- --google`로 설정 형식부터 점검하고 비밀키가 필요할 때 `npm run setup:secrets`를 실행합니다. 이 명령의 성공을 실제 연결 성공으로 해석하지 않습니다. 빈 Supabase에 `supabase/migrations/`의 모든 SQL을 파일명 오름차순(001~008 다음 타임스탬프 파일 포함)으로 적용합니다. 기존 DB라면 테이블·마이그레이션 상태부터 확인하고 파괴적 초기화를 하지 않습니다.
-4. 최초 사용자 생성은 사용자/관리자 절차로 완료하고 승인된 UUID만 seo_members에 추가합니다. 계정만 있거나 비회원이면 데이터 접근을 거절해야 합니다.
-5. 기본 로그인과 빈 브랜드 상태를 확인합니다. 사용자가 제공한 사이트를 UI로 추가하고 실제 진단을 실행합니다.
-6. AI 연결은 자신의 Gateway 접근·비용을 확인한 후 소량 실행합니다. 실패를 성공이나 미언급 0점으로 저장하지 않습니다.
-7. Google 연결은 SETUP.md의 API·OAuth·APP_URL·Cron 해시 순서대로 진행합니다. OAuth 승인, 도메인 매칭, 데이터 조회, 실제 방문 수신을 각각 검증합니다.
-8. Vercel 배포 대상과 서버 환경변수를 확인하고 배포합니다. Cron 로그와 앱의 실행 기록에서 실제 예약 실행을 확인합니다. 미래의 실행은 검증 완료로 표현하지 않습니다.
-9. 사용자에게 저장소, 배포 URL, 사용 순서, 검증 결과, 미검증 항목을 전달합니다. 키·토큰은 포함하지 않습니다.
+## 시작 전에 확인할 것
+
+사용자가 이미 준 정보는 다시 묻지 않습니다. 필요한 것은 사본을 만들 GitHub 계정, Supabase 조직, 관리자 이메일, 분석할 사이트입니다.
+
+- 도구 주소(`APP_URL`)와 분석 대상(`seo_brands.domain`)은 다릅니다.
+- Supabase 프로젝트를 만들기 전에 대상 조직과 비용 발생 여부를 확인받습니다.
+- 비밀번호와 비밀키를 대화에 요구하거나 출력하지 않습니다.
+
+## 설치 순서
+
+1. 로컬 AGENTS.md와 설치 문서, Git 상태, 원격 저장소를 확인합니다. 다른 설치의 `.env.local`이나 `.vercel`을 복사하지 않습니다.
+2. [기본 설치](SETUP.md#기본-설치)를 순서대로 진행합니다. 새 DB에는 `npm run setup:sql`로 만든 파일을 한 번 적용합니다. 기존 DB라면 적용 이력을 먼저 확인하고, 빠진 마이그레이션만 적용하며, 초기화하지 않습니다.
+3. 최초 사용자의 비밀번호는 사용자가 Supabase 화면에서 직접 입력합니다. 승인된 사용자만 `seo_members`에 넣습니다.
+4. `npm run setup:check`의 성공은 값의 형식이 맞다는 뜻입니다. 로그인과 빈 브랜드 화면을 실제로 확인합니다.
+5. 사용자의 사이트를 화면에서 등록하고 진단을 실행합니다. 근거와 개선 과제가 저장되었는지 봅니다.
+6. 저장소 위치, 실행 방법, 확인한 것, 확인하지 못한 것, 다음에 누를 메뉴를 알려 줍니다.
+
+선택 기능을 요청받으면 [설치 가이드](SETUP.md)의 해당 절을 따릅니다. 인증 성공, 데이터 조회 성공, 실제 방문 수신, 예약 실행은 각각 따로 확인하고 보고합니다. 아직 일어나지 않은 예약 실행을 완료로 쓰지 않습니다.
+
+## 설치한 뒤의 반복 작업
+
+고치고 다시 확인하는 일은 [운영 키트](../operating-kit/README.md)의 양식과 프롬프트를 씁니다. 게시, 병합, 유료 측정, 계정 설정은 사람의 승인이 필요합니다.
+
+이 버전에는 에이전트가 앱에 기록을 쓰는 API나 토큰이 없습니다. 팀원의 비밀번호나 service role 키로 우회하지 마세요. 붙여넣을 내용을 준비해 사람에게 건네면 됩니다.
 
 ## 코드 지도
 
 | 위치 | 역할 |
 |---|---|
-| lib/setup.ts / scripts/check-setup.ts / scripts/setup-secrets.mjs | 첫 설치 설정 검사, 비밀키 생성(기존 값 보존) |
-| app/page.tsx | 로그인 상태, 회원 검사, 브랜드 CRUD, 전체 화면 |
-| app/login-card.tsx / lib/login-identity.ts | 이메일 로그인, 특정 회사 관리자 별칭 없음 |
-| lib/app-origin.ts | 설치별 OAuth origin 검증 |
-| lib/auth.ts / lib/supabase.ts | 요청 인증, publishable client |
-| lib/safe-fetch.ts / crawl.ts / analyze.ts | SSRF 방어, 공개 페이지 수집·진단 |
-| lib/model-config.ts / observe.ts / grounding.ts | AI 모델, 검색 도구, 출처 근거 |
-| lib/monitoring.ts | 질문별 지표와 비교군 |
-| lib/google.ts / google-domain.ts / google-live.ts | OAuth, 도메인 확인, Google 집계·실시간 |
-| app/api/cron/* | 예약 실행 진입점 |
-| supabase/migrations/* | 테이블, RLS, atomic claim, 비밀키 검사 |
-| tests/* | 데이터·보안 경계 테스트 |
-| scripts/check-migrations.sh | 임시 로컬 PostgreSQL 설치·권한 검사 |
+| lib/setup.ts, scripts/check-setup.ts | 첫 설치 설정의 형식 검사 |
+| scripts/setup-sql.mjs | 새 DB용 SQL 한 파일 만들기 |
+| scripts/setup-secrets.mjs | 비밀키 만들기 (기존 값 유지) |
+| app/page.tsx | 로그인, 회원 확인, 브랜드, 진단, 과제 화면 |
+| app/login-card.tsx, lib/login-identity.ts | 이메일 로그인 |
+| lib/auth.ts, lib/supabase.ts | 요청 인증, publishable 클라이언트 |
+| lib/safe-fetch.ts, crawl.ts, analyze.ts | SSRF 방어, 공개 페이지 수집과 진단 |
+| app/monitor-workspace.tsx | 질문, 외부 AI 답변 기록, 주간 리포트 |
+| lib/collector-health.ts, app/api/ai-status | AI Gateway 연결 상태, 안전한 오류 문구 |
+| lib/model-config.ts, observe.ts, grounding.ts | 선택 기능인 API 측정, 출처 근거 |
+| lib/monitoring.ts | 질문별 지표와 비교 표본 |
+| lib/app-origin.ts, google.ts, google-domain.ts, google-live.ts | OAuth 주소 검증, Google 연결 |
+| app/api/cron/* | 예약 실행 진입점. 설정하지 않으면 작업 없이 끝남 |
+| supabase/migrations/* | 테이블, RLS, 작업 중복 방지, 비밀키 검사 |
+| operating-kit/* | 반복 작업용 빈 양식과 프롬프트 (앱이 읽지 않음) |
 
-## 수정 완료 기준
+## 수정할 때 완료 기준
 
-- `npm test`, `npm run build`, `npm run typecheck` 및 관련 경계 테스트 통과.
-- 스키마 변경은 임시 DB 검증. 이미 쓰는 설치에서는 기존 마이그레이션을 수정하지 말고 새 파일을 추가.
-- OAuth 변경은 사용자별 APP_URL, PKCE/state, 암호화, 도메인 불일치 거절 확인.
-- 권한 변경은 비회원 읽기/쓰기 거절, 자기 회원 등록 거절, Google token 테이블 접근 거절 확인.
-- 화면 변경은 실제 브라우저 검증. HTML 문자열이나 빌드 성공을 화면 검증이라고 부르지 않음.
-- 외부 호출 없이 실행한 단위 테스트를 실제 Google/Supabase/AI 수신 성공이라고 보고하지 않음.
-- 공개 커밋 전 회사명, 이메일, 배포 ID, 프로젝트 ID, 실제 데이터, 비밀키, 스크린샷을 검사. 테스트 예시는 예약 도메인 `example.com` 또는 `.example` 사용.
+- `npm test`, `npm run typecheck`, `npm run build`를 통과합니다. 스키마를 바꾸면 `npm run test:db`도 통과합니다.
+- 적용된 마이그레이션은 고치지 않고 새 파일을 추가합니다.
+- 권한을 바꾸면 비회원 읽기·쓰기 거절, 자기 회원 등록 거절, Google 토큰 테이블 접근 거절을 확인합니다.
+- OAuth를 바꾸면 `APP_URL`, PKCE와 state, 암호화, 도메인 불일치 거절을 확인합니다.
+- AI Gateway가 없을 때도 화면과 예약 실행이 조용히 동작해야 합니다.
+- 화면 변경은 실제 브라우저에서 봅니다. 빌드 성공을 화면 확인이라고 하지 않습니다.
+- 단위 테스트를 실제 Google, Supabase, AI 연결 성공으로 보고하지 않습니다.
+- 공개 커밋 전에 회사명, 이메일, 프로젝트 ID, 실제 데이터, 비밀키, 스크린샷을 검사합니다. 예시는 `example.com`이나 `.example`을 씁니다.
 
-## 지속 유지보수
+## 의존성
 
-다른 비공개 저장소와 자동 미러링하지 않습니다. 필요한 변경만 검토해 수동으로 이식하고 공개 가능한지 다시 검사합니다. 오류 로그에는 토큰을 제거하고, 자료실의 고객 자료를 Git 이슈에 그대로 게시하지 않습니다. 사용자 사이트 수정·유료 서비스 구독·게시 등 별도 목적지의 작업은 사용자의 승인 범위를 확인합니다.
+- `package-lock.json`과 `npm ci`를 씁니다. `latest` 범위는 쓰지 않습니다.
+- `package.json`의 `overrides`는 cheerio가 부르는 `css-what`을 보안 수정 버전(8.1 이상)으로 올립니다. cheerio가 직접 수정 버전을 쓰게 되면 지워도 됩니다.
+- 에이전트가 `next dev`나 `next build`를 실행할 때 설치된 Next.js에 보안 권고가 있으면, Next.js가 첫 실행을 멈추고 업그레이드 안내를 출력합니다. 같은 명령을 다시 실행하면 진행됩니다. 사용자에게 알리고, 승인 없이 업그레이드하지 마세요.
 
-## 클라우드 없이 검증하는 경우
+## 클라우드 없이 검증하기
 
-사용자가 로컬 검증만 요청하면 새 클라우드 프로젝트를 만들지 않습니다. [BETA.md](BETA.md)의 임시 DB/API 검사를 사용하고, Docker가 없으면 `npm run test:db`의 PostgreSQL 검사와 CI 결과를 구분해 보고합니다. 테스트용 합성 결과를 실제 사이트·AI 성과로 표시하지 않습니다. 공개 저장소에 추가된 CI도 클라우드 Supabase 자격증명을 요구하지 않습니다.
+[로컬 전체 검사](BETA.md)를 씁니다. Docker가 없으면 `npm run test:db`와 CI 결과를 구분해 보고합니다. 테스트용 합성 데이터를 실제 성과로 표시하지 않습니다. 다른 비공개 저장소와 자동으로 동기화하지 않습니다.

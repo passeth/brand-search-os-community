@@ -1,200 +1,219 @@
-# 독립 설치 가이드
+# 설치 가이드
 
-## 0. 처음 시작할 때: 세 단계로 나누세요
+**기본 설치**만 마치면 진단과 기록을 모두 쓸 수 있습니다. 나머지는 필요할 때 하나씩 더하세요.
 
-**기본 설치**는 GitHub 사본 + Supabase + 이메일 로그인 + 브랜드 등록 + 사이트 진단입니다. AI나 Google 계정이 아직 없어도 여기까지 먼저 진행할 수 있습니다. 다음으로 **AI 연결**, 마지막으로 **Google 연결과 예약 수집**을 확인합니다. 기능을 선택하지 않았거나 승인을 기다리는 상태는 오류나 완료로 표시하지 않습니다.
+| 범위 | 필요한 것 | 할 수 있는 일 |
+|---|---|---|
+| [기본 설치](#기본-설치) | GitHub, Supabase | 사이트 진단, 개선 과제, 진단 비교, AI 답변 직접 기록 |
+| [선택: Vercel에 배포하기](#선택-vercel에-배포하기) | Vercel | 팀원이 각자 컴퓨터에서 접속 |
+| [선택: Google Search Console·GA4](#선택-google-search-consolega4) | Google Cloud, 사이트 접근 권한 | 검색 노출·클릭, 방문 |
+| [선택: API 측정과 AI 초안](#선택-api-측정과-ai-초안) | AI Gateway (유료 사용량) | 모델 API 답변 집계, AI 초안 |
 
-GitHub에서 Use this template → Create a new repository를 선택하고 본인 계정의 **Private** 저장소를 만드세요. 공개 저장소의 Fork는 공개 이력을 공유하므로 설치용 비공개 사본이 필요하면 템플릿을 사용하세요. 에이전트는 새 저장소 소유 계정과 이름을 확인한 뒤 작업합니다.
+두 주소를 헷갈리지 마세요. **도구 주소**는 이 앱이 열리는 곳(예: `http://localhost:3000`)이고, **분석 대상**은 앱에서 브랜드로 등록하는 내 홈페이지(예: `https://www.example.com`)입니다.
+
+## 기본 설치
+
+### 1. 내 사본 만들기
+
+GitHub 저장소에서 **Use this template → Create a new repository**를 누르고 **Private**을 고릅니다. Fork는 공개로 만들어지므로 권하지 않습니다.
+
+Node.js는 24를 권장합니다(최소 22.6). `node --version`으로 확인하세요.
 
 ```bash
-git clone https://github.com/YOUR_ACCOUNT/YOUR_REPOSITORY.git
-cd YOUR_REPOSITORY
-node --version
+git clone https://github.com/YOUR_ACCOUNT/YOUR_REPOSITORY.git my-search-os
+cd my-search-os
 npm ci
+npm run setup:sql
 cp .env.example .env.local
 ```
 
-Node.js 24를 권장합니다(최소 22.6). Windows PowerShell에서는 복사 명령에 `Copy-Item .env.example .env.local`을 사용하세요. Supabase 프로젝트 생성 화면의 Project URL과 API Keys → Publishable key를 자신의 `.env.local`에 입력합니다. Secret/service_role 키를 공개 변수에 넣지 마세요.
+Windows PowerShell에서는 마지막 줄 대신 `Copy-Item .env.example .env.local`을 씁니다.
+
+`npm run setup:sql`은 `supabase/migrations/`의 SQL을 순서대로 합쳐 `supabase-install.sql` 한 파일로 만듭니다. 외부에 연결하지 않으며, 이 파일은 Git에 올라가지 않습니다.
+
+### 2. Supabase 프로젝트 만들기
+
+Supabase에서 이 도구만 쓸 **새 프로젝트**를 만듭니다. 다른 앱이 쓰는 프로젝트에 설치하면 테이블이 충돌할 수 있습니다. 조직이 유료 플랜이면 프로젝트를 추가할 때 비용이 생길 수 있으니 먼저 확인하세요.
+
+- **Enable Data API**: 켜 둡니다. 꺼져 있으면 앱이 데이터를 읽지 못합니다.
+- **Grant API access to new tables automatically**: 꺼도 됩니다. 필요한 권한은 설치 SQL이 직접 지정합니다.
+
+### 3. 테이블 만들기
+
+1. 왼쪽 메뉴의 **SQL Editor**에서 새 쿼리를 엽니다.
+2. 내 컴퓨터의 `supabase-install.sql`을 편집기로 열어 전체를 복사해 붙여넣고 **Run**을 누릅니다.
+3. 확인 창이 나오면 방금 만든 새 프로젝트가 맞는지 보고 진행합니다.
+
+전체가 한 번에 처리됩니다. 중간에 오류가 나면 아무것도 만들어지지 않으므로, 원인을 고친 뒤 다시 실행하면 됩니다. 성공한 뒤 다시 실행하면 이미 있다는 오류가 나며 기존 데이터는 바뀌지 않습니다.
+
+### 4. 로그인할 사람 등록하기
+
+1. **Authentication → Users → Add user → Create new user**를 엽니다.
+2. 이메일과 비밀번호를 입력하고, **Auto confirm user**가 켜진 상태로 만듭니다. 비밀번호는 채팅이나 문서에 남기지 마세요.
+3. SQL Editor에서 아래 SQL의 이메일을 바꿔 실행합니다.
+
+```sql
+insert into public.seo_members(user_id)
+select id from auth.users where email = 'YOUR_EMAIL'
+returning user_id;
+```
+
+결과에 한 줄이 나오면 등록된 것입니다. 한 줄도 나오지 않으면 이메일이 다르거나 사용자를 아직 만들지 않은 것입니다. `duplicate key` 오류는 이미 등록되었다는 뜻입니다.
+
+팀원을 추가할 때도 사용자 만들기와 이 SQL을 모두 해야 합니다. 로그인 계정만으로는 데이터를 볼 수 없습니다. 등록된 팀원은 모든 브랜드 데이터를 함께 봅니다.
+
+앱에 회원가입 화면은 없습니다. Supabase Authentication 설정의 **Allow new users to sign up**도 꺼 두는 것을 권합니다.
+
+### 5. 환경변수 넣기
+
+`.env.local`을 열어 두 값을 바꿉니다. 나머지는 비워 둡니다.
+
+| 변수 | 값 |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL (`https://…supabase.co`) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key (`sb_publishable_…`) |
+
+두 값은 Supabase 프로젝트 화면의 **Connect** 또는 **Settings → API Keys**에 있습니다. 이 두 값은 브라우저에 공개되는 값입니다. **secret 키와 service_role 키는 절대 넣지 마세요.**
+
+### 6. 실행하기
 
 ```bash
 npm run setup:check
 npm run dev
 ```
 
-설정이 없거나 예시 값 그대로이면 브라우저에 **첫 설치 설정이 필요합니다**가 표시됩니다. 설정 수정 후 서버를 재시작하세요. 이 화면으로 빌드가 성공해도 실제 설치 완료는 아닙니다. `setup:check` 통과 후 로그인과 DB 접근을 따로 확인해야 합니다.
+`setup:check`는 값의 형식만 봅니다. 실제 연결은 로그인으로 확인합니다. 브라우저에서 <http://localhost:3000>을 엽니다. `npm run dev`는 이 컴퓨터에서만 접속할 수 있게 열립니다.
 
-## 1. 설치 정보 준비
+"첫 설치 설정이 필요합니다" 화면이 나오면 `.env.local`을 고친 뒤 서버를 껐다가(Ctrl+C) 다시 실행하세요.
 
-| 입력 | 의미 | 예시(실제 운영값 아님) |
-|---|---|---|
-| 도구 주소 | 이 앱이 실행되는 주소 / APP_URL | https://insights.example.com |
-| 분석 대상 | 브랜드 추가에서 입력할 공식 홈페이지 | https://www.example.com |
-| Supabase | 설치 팀만 사용하는 새 프로젝트 | 직접 생성 |
-| 최초 관리자 | Supabase Auth 이메일 사용자 | 본인 이메일 |
-| Google 속성 | 분석 대상에 대한 GSC·GA4 접근권한 | 본인 속성 |
+### 7. 첫 사이트와 첫 진단
 
-다른 팀의 Supabase, OAuth 클라이언트, Vercel 프로젝트를 재사용하지 않습니다. 초기 설치는 무료 API 사용 여부나 결제 승인을 대신하지 않습니다.
+1. 이메일로 로그인합니다. 처음에는 브랜드가 없는 빈 화면이 정상입니다.
+2. **브랜드 추가**를 누르고 브랜드명과 공식 홈페이지(HTTPS)를 넣습니다. 대상 고객, 핵심 키워드, 비교 브랜드는 나중에 채워도 됩니다. 사이트·질문 언어도 API 측정을 쓸 때만 필요합니다.
+3. **진단 실행**을 누릅니다. 보통 1~2분 안에 끝납니다.
+4. **사이트 진단**에서 근거를, **개선 과제**에서 할 일을 확인합니다.
 
-## 2. Supabase와 최초 회원
+다음 순서는 [사용 가이드](USER-GUIDE.md)에 있습니다. 기본 설치는 여기서 끝입니다.
 
-새 프로젝트의 SQL Editor에서 `supabase/migrations/` 파일을 **파일명 오름차순**(001~008 다음 타임스탬프 파일 포함)으로 각각 실행하세요. 기존 회사 테이블을 전제하지 않으며 브랜드·회원 데이터도 자동 생성하지 않습니다. 이미 적용한 파일은 다시 실행하지 않습니다. 실행 전 대상 프로젝트를 확인하세요.
+## 선택: Vercel에 배포하기
 
-초기 SQL은 `extensions` 스키마에 `pgcrypto`를 준비합니다. 기존 다른 앱 DB에 설치하면 확장 위치·동명 테이블이 충돌할 수 있으므로 새 프로젝트를 권장합니다.
+팀원이 함께 접속하거나 예약 실행을 쓰려면 배포가 필요합니다. 자신의 Vercel 계정에 새 프로젝트를 만드세요.
 
-1. Supabase Authentication → Users에서 본인 이메일 사용자와 비밀번호를 생성합니다. 관리자 생성 화면에서 이메일 확인 상태도 완료하세요(또는 확인 메일 절차를 마칩니다). 미확인 이메일은 로그인에서 거절될 수 있습니다. 이 앱에는 공개 회원가입 화면이 없습니다.
-2. Users 화면에서 사용자 UUID를 복사합니다.
-3. 아래 SQL의 값을 바꾸어 실행합니다. 이 작업은 설치 관리자만 수행합니다.
+1. Vercel에서 내 비공개 저장소를 **Import**합니다. 또는 CLI로 연결합니다: `npm i -g vercel`, `vercel login`, `vercel link`.
+2. Production 환경변수에 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `APP_URL`을 넣습니다. `APP_URL`은 배포된 도구 주소이며 경로 없이 `https://`로 시작합니다.
+3. 배포합니다(CLI는 `vercel deploy --prod`). `NEXT_PUBLIC_` 값은 빌드에 들어가므로 바꾸면 다시 배포해야 합니다.
+4. Supabase Authentication의 **Site URL**을 배포 주소로 바꿉니다.
+5. 배포 주소에서 로그인, 진단 저장, 미등록 계정 차단을 확인합니다.
 
-```sql
-insert into public.seo_members(user_id)
-values ('YOUR_AUTH_USER_UUID'::uuid)
-on conflict do nothing;
-```
+`vercel.json`에는 하루 한 번씩 실행되는 예약 두 개가 있습니다. Google 연결이나 API 측정을 쓰지 않으면 그냥 두세요. `CRON_SECRET`이 없으면 아무 작업도 하지 않고 정상(200, `cron_not_configured`)으로 끝납니다.
 
-4. 추가 팀원도 Auth 사용자 생성과 위 회원 등록을 모두 거쳐야 합니다. Auth 계정만으로는 데이터에 접근할 수 없습니다.
-5. 새 프로젝트의 Auth Site URL을 도구의 운영 주소로 지정하고 공개 가입은 비활성화합니다. 비밀번호 재설정·메일 확인 기능을 쓸 경우 해당 Auth 흐름을 별도로 구성하세요. 이 앱은 이메일+비밀번호 로그인만 제공합니다.
+`.env.local`과 `.vercel/`은 Git에 올리지 마세요. `vercel env pull`을 쓸 때는 `.env.vercel.production`처럼 다른 파일 이름을 지정해 로컬 설정을 덮어쓰지 않게 하세요.
 
-모든 회원은 같은 워크스페이스 데이터를 공유합니다. 고객별 권한 분리는 구현돼 있지 않습니다.
+## 선택: 서버 비밀키와 예약 인증
 
-## 3. 환경변수
-
-`.env.example`을 `.env.local`로 복사한 뒤 본인 값을 설정합니다. Vercel에도 같은 이름을 설정하되 APP_URL은 배포 주소로 바꿉니다.
-
-| 변수 | 범위 | 필요 시점 |
-|---|---|---|
-| NEXT_PUBLIC_SUPABASE_URL | 브라우저 공개 | 항상, 자신의 프로젝트 URL |
-| NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | 브라우저 공개 | 항상, publishable key. service role 키 금지 |
-| APP_URL | 서버 | Google 연결 시. 도구 주소만, 경로·쿼리 없이. 로컬은 http://localhost:3000 |
-| AI_GATEWAY_API_KEY | 서버 비밀 | 로컬 AI 호출 또는 Gateway 키 인증을 사용할 때 |
-| CRON_SECRET | 서버 비밀 | 예약 수집 및 Google 연결 저장. 32자 이상 무작위 값 |
-| GOOGLE_CLIENT_ID | 서버 | Google OAuth 연결 |
-| GOOGLE_CLIENT_SECRET | 서버 비밀 | Google OAuth 연결 |
-| GOOGLE_TOKEN_KEY | 서버 비밀 | Google refresh token 암호화. 무작위 32바이트의 64자리 hex |
-
-Vercel AI Gateway의 OIDC가 구성된 배포에서는 해당 인증을 사용할 수 있습니다. 로컬에서는 자신의 Gateway API 키를 준비하세요. `lib/model-config.ts`의 기본 모델은 `google/gemini-2.5-flash-lite`이며 계정의 모델 접근권한·검색 도구 지원·잔액을 확인해야 합니다.
-
-AI 연결 준비 후 `npm run setup:check -- --ai`, Google 연결 준비 후 `npm run setup:check -- --google`을 실행하세요. 외부 요청 없이 필수 값의 형식을 확인하며 값 자체는 출력하지 않습니다. 실제 권한·잔액·DB 해시 일치 여부까지 검증하는 명령은 아닙니다.
-
-Google/예약 수집용 비밀키는 다음 명령으로 만드세요. `.env.local`의 빈 CRON_SECRET·GOOGLE_TOKEN_KEY만 생성하고 기존 값은 유지합니다. 파일에는 비밀값을 저장하지만 콘솔에는 Cron 해시만 출력합니다.
+Google 연결과 API 예약 수집에 함께 필요합니다. 둘 다 쓰지 않으면 건너뜁니다.
 
 ```bash
 npm run setup:secrets
 ```
 
-GOOGLE_TOKEN_KEY는 연결한 토큰이 존재하는 동안 유지해야 합니다. 분실·변경 시 다시 Google 인증해야 합니다. 비밀 값에 `NEXT_PUBLIC_`를 붙이지 않습니다. 키를 공개 이슈·채팅·README에 붙이지 않습니다.
-
-## 4. 예약 수집 인증 등록
-
-CRON_SECRET은 서버 환경변수와 DB 검사에 함께 사용합니다. DB에는 **SHA-256 해시만** 저장합니다. 로컬에서 비밀관리 도구 등으로 준비한 동일한 값의 해시를 구한 후 다음 SQL에 넣으세요. 원문 비밀키를 SQL 이력에 붙이지 않는 것을 권장합니다.
+`.env.local`의 빈 `CRON_SECRET`과 `GOOGLE_TOKEN_KEY`를 만들고, 이미 있는 값은 유지합니다. 화면에는 `CRON_SECRET`의 해시만 나옵니다. 그 해시를 SQL Editor에서 등록합니다.
 
 ```sql
 insert into public.seo_monitor_credentials(singleton, secret_hash)
-values (true, 'YOUR_CRON_SECRET_SHA256_HEX')
+values (true, '출력된_64자리_해시')
 on conflict (singleton) do update set secret_hash = excluded.secret_hash;
 ```
 
-위 생성 명령은 이미 해시를 출력합니다. 나중에 다시 계산할 때는 `.env.local`을 명시적으로 로드하세요(Node.js 24):
+DB에는 해시만 저장합니다. 원문 비밀키를 SQL에 붙여넣지 마세요. 배포 환경에는 같은 `CRON_SECRET` 원문을 서버 환경변수로 넣습니다. 해시를 다시 확인하려면 다음을 실행합니다.
 
 ```bash
 node --env-file=.env.local -e "console.log(require('node:crypto').createHash('sha256').update(process.env.CRON_SECRET).digest('hex'))"
 ```
 
-해시와 환경변수가 다르면 예약·Google 연결이 실패합니다. 평문 키를 로그에 출력하지 마세요.
+## 선택: Google Search Console·GA4
 
-## 5. 첫 사이트 등록
+대상 사이트에 접근 권한이 있는 Google 계정과 자신의 Google Cloud 프로젝트가 필요합니다. 먼저 [서버 비밀키와 예약 인증](#선택-서버-비밀키와-예약-인증)을 마치세요.
 
-`npm ci`, `npm run dev` 실행 → 이메일 로그인 → **브랜드 추가**.
+1. Search Console에서 사이트 소유권을 확인합니다. URL 접두어 속성은 HTTPS와 www 유무까지 같아야 합니다.
+2. GA4 속성과 웹 스트림을 준비하고 태그를 **내 홈페이지**에 설치합니다. 이 도구에 태그를 넣는 것이 아닙니다.
+3. Google Cloud에서 Search Console API, Google Analytics Data API, Google Analytics Admin API를 켭니다.
+4. OAuth 동의 화면을 만듭니다. 테스트 상태라면 사용할 Google 계정을 테스트 사용자로 추가합니다.
+5. 웹 애플리케이션 OAuth 클라이언트를 만들고, 승인된 리디렉션 URI에 `APP_URL/api/google/callback`을 넣습니다. 로컬은 `http://localhost:3000/api/google/callback`입니다.
+6. 범위는 읽기 전용 두 개입니다: `https://www.googleapis.com/auth/webmasters.readonly`, `https://www.googleapis.com/auth/analytics.readonly`.
+7. `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APP_URL`을 넣고 `npm run setup:check -- --google`로 점검한 뒤 서버를 다시 시작하거나 배포합니다.
+8. 앱의 **모니터링 대시보드**에서 **Google 계정 연결**을 누르고 같은 탭에서 승인합니다.
+9. **연결 가능한 속성 찾기 → 속성 선택 → GA4 측정 도메인 확인 → 선택한 속성 저장 → 지금 동기화** 순서로 진행합니다.
 
-- 브랜드명: 실제로 관찰할 명칭. 별칭 표기는 분석 방식에 맞게 일관되게 유지합니다.
-- 공식 홈페이지: 외부에서 접근 가능한 HTTPS 주소. 최종 리디렉션 주소를 확인합니다.
-- 대상 고객: 누구의 어떤 문제를 해결하는지.
-- 키워드: 고객이 검색할 표현, 쉼표로 구분.
-- 비교 브랜드: 같은 고객 문제의 대안인 업체명, 쉼표로 구분.
+알아둘 점:
 
-저장한 뒤 **진단 실행**으로 첫 근거를 만듭니다. 경쟁사 공식 도메인은 프롬프트 분석의 비교 대상 설정에서 추가합니다. 데이터가 없을 때 임의 점수로 채우지 않습니다.
+- OAuth 앱이 테스트 상태이면 연결이 7일 뒤 만료될 수 있습니다. 오래 쓰려면 Google의 게시·검증 요건을 확인하세요.
+- 일별 성과는 처리 지연 때문에 최근 3일을 뺀 28일입니다. 실시간 값은 최근 30분이며 일별 합계에 더하지 않습니다.
+- 인증 성공, 태그 설치, 실제 방문 수신은 각각 따로 확인해야 합니다. 0건이면 태그 ID, 도메인, CSP, 동의 설정, 광고 차단을 살펴보세요.
+- 자동 page_view와 직접 전송을 함께 켜면 방문이 두 번 잡힐 수 있습니다.
+- `GOOGLE_TOKEN_KEY`를 잃어버리거나 바꾸면 Google을 다시 연결해야 합니다.
 
-## 6. Google Search Console·GA4
+### 페이지별 문의 결과
 
-분석할 사이트 소유자 또는 정당한 접근권한이 있는 계정으로 준비합니다.
+**모니터링 대시보드**에서 페이지 URL을 넣으면 API 인용과 GA4 이벤트 `consultation_click`(문의 클릭), `generate_lead`(리드)를 봅니다. 두 이벤트는 내 사이트에 직접 심어야 합니다. 클릭은 리드가 아니며, 인용 때문에 문의가 생겼다는 뜻도 아닙니다.
 
-1. Search Console에서 대상 사이트의 소유권을 검증합니다. URL 접두어는 HTTPS, www 유무까지 맞추세요. 도메인 속성을 사용할 수도 있습니다.
-2. GA4 속성과 대상 도메인의 웹 스트림을 준비하고 **분석 대상 홈페이지**에 태그를 설치합니다. 이 분석 도구에 태그를 넣는 것으로 대상 사이트 방문이 수집되지는 않습니다.
-3. 본인 Google Cloud 프로젝트에서 Search Console API, Google Analytics Data API, Google Analytics Admin API를 활성화합니다.
-4. OAuth 동의 화면을 구성합니다. 테스트 상태에서는 사용할 Google 계정을 테스트 사용자에 등록합니다.
-5. 웹 애플리케이션 OAuth 클라이언트를 만듭니다. 승인된 리디렉션 URI는 `APP_URL/api/google/callback`입니다. 예: `https://insights.example.com/api/google/callback`. 로컬 시험이면 `http://localhost:3000/api/google/callback`도 등록합니다.
-6. 읽기 범위 `https://www.googleapis.com/auth/webmasters.readonly`, `https://www.googleapis.com/auth/analytics.readonly`를 사용합니다.
-7. 위 환경변수와 Cron 해시를 준비하고 서버를 재시작/재배포합니다.
-8. 앱에서 브랜드 선택 → 모니터링 대시보드 → Google 계정 연결. **같은 탭**에서 승인 후 복귀합니다.
-9. 연결 가능한 속성 찾기 → 대상 도메인의 GSC·GA4 선택 → GA4 측정 도메인 확인 → 선택한 속성 저장 → 지금 동기화.
+## 선택: API 측정과 AI 초안
 
-연결한 성과는 이 설치의 모든 팀원이 볼 수 있습니다. OAuth 앱이 테스트 상태이면 refresh token이 만료될 수 있으므로 장기 운영 전에 Google의 게시·검증 요건을 확인하세요. 도구 주소를 바꾸면 APP_URL과 승인된 URI를 함께 변경해야 합니다.
+Vercel AI Gateway로 모델 API에 질문을 보내 언급과 인용을 집계하고, 질문 초안·콘텐츠 초안·AI 전략을 만듭니다. **호출할 때마다 비용이 생깁니다.** API 답변은 사람들이 ChatGPT 같은 서비스에서 보는 답변과 다를 수 있습니다.
 
-### GA4 실제 수신 확인
+연결하지 않으면 앱은 "API 측정: 연결 안 됨 (선택 기능)"으로 표시하고 관련 버튼을 끕니다. 나머지 기능은 그대로 씁니다.
 
-일반 브라우저에서 대상 홈페이지를 열고 공개 페이지를 이동한 다음 GA4 실시간 화면과 앱의 **실시간 수신 확인**을 비교합니다. 태그 설치 감지, OAuth 인증 완료, 실제 page_view 수신은 서로 다른 검증 단계입니다.
+1. 로컬에서는 자신의 Gateway 키를 `.env.local`의 `AI_GATEWAY_API_KEY`에 넣습니다. Vercel 배포에서는 프로젝트의 OIDC 인증을 쓸 수 있습니다.
+2. `npm run setup:check -- --ai`로 점검하고 서버를 다시 시작합니다.
+3. **브랜드 관리**에서 사이트 언어를 한국어 또는 English로 정합니다. 미지정이면 API 측정을 하지 않습니다.
+4. **프롬프트 현황**에 질문을 등록하고 한 개만 **지금 측정**해 답변과 출처가 저장되는지 봅니다.
 
-실시간은 최근 30분이며 일별 합계에 더하지 않습니다. 일별 동기화는 처리 지연을 고려해 최근 3일을 제외한 28일입니다. 새로 설치한 태그는 과거 방문을 복구하지 않습니다.
+모델은 `lib/model-config.ts`에 있습니다. 기본 Gemini는 `google/gemini-2.5-flash-lite`(Google 검색), OpenAI는 `openai/gpt-4.1-mini`(웹 검색)입니다. 두 모델을 모두 재면 호출도 두 번입니다. 잔액을 확인하지 못하거나 0 이하이면 측정을 시작하지 않습니다. 앱은 크레딧을 사지 않습니다.
 
-0건이면 태그 ID, 실제 운영 도메인, CSP의 Google 태그 허용 여부, 광고차단·동의 설정·데이터 필터를 확인하세요. 자동 page_view와 직접 전송을 동시에 켜면 중복될 수 있습니다. **향상 측정 전체를 무조건 끄지 마세요.** 대상 사이트의 실제 전송 방식에 맞춰 중복 여부를 확인한 뒤 설정합니다.
+### 예약 수집
 
-## 7. Vercel 배포
+Vercel 배포에서만 실행됩니다. 내 컴퓨터에서 실행한 앱은 예약 수집을 하지 않습니다.
 
-Vercel CLI 설치를 강력히 권장합니다. 환경변수 가져오기, 배포, 로그 확인을 같은 프로젝트에서 수행할 수 있습니다.
+1. [서버 비밀키와 예약 인증](#선택-서버-비밀키와-예약-인증)을 마칩니다.
+2. **모니터링 대시보드**에서 주기와 질문 수를 정하고 자동 수집을 켭니다. 기본은 꺼짐입니다.
+3. 예정 시각이 지난 뒤 앱의 실행 기록과 Vercel 로그를 함께 확인합니다. 수동 실행이 성공했다고 예약 실행도 확인된 것은 아닙니다.
 
-```bash
-npm i -g vercel
-vercel login
-vercel link
-# 본인의 신규 프로젝트를 선택하고 프로젝트명을 확인
-vercel env add NEXT_PUBLIC_SUPABASE_URL production
-vercel env add NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY production
-# 필요한 서버 변수도 같은 방식으로 추가
-# production과 development 환경은 별도입니다. 로컬 파일을 덮어쓰지 않습니다.
-vercel env pull .env.vercel.production --environment=production
-vercel deploy --prod
-```
+API 수집은 UTC 00:00(한국 09시), Google 동기화는 UTC 01:00(한국 10시)에 요청합니다. 정확한 시각은 Vercel 플랜에 따라 다릅니다. 예약은 Gemini만 쓰며 브랜드당 1~10개, 전체 하루 20개까지입니다.
 
-처음 도메인이 정해지면 APP_URL을 그 도메인으로 설정하고 다시 배포합니다. 공개 Supabase 변수는 빌드에 포함되므로 변경 후 재배포해야 합니다. 로컬 `.env.local`은 APP_URL=http://localhost:3000을 유지하세요. Production에는 HTTPS 운영 주소를 넣고 Google 승인 URI에도 각각 등록하세요. 환경변수 가져오기 결과에 비공개 변수의 대체 문자열이 들어갔다면 그것을 실제 키로 사용하지 마세요.
-
-GitHub Import를 사용할 수도 있습니다. 배포한 Vercel 프로젝트가 **본인 저장소와 본인 Supabase**에 연결됐는지 확인하세요. `.vercel/`과 `.env.local`은 Git에 올리지 않습니다.
-
-`vercel.json`은 UTC 기준으로 AI 수집 00:00(한국 09시), Google 동기화 01:00(한국 10시)를 요청합니다. 실제 실행 시각의 정밀도는 플랜에 따라 달라집니다. AI 브랜드 기본 주기는 월·수·금이며 UI에서 매일/매주로 변경할 수 있습니다. 질문 수는 1~10, 모든 브랜드 하루 예약 한도는 20입니다. 질문 순서대로 처리하며 자동 순환하지 않습니다. Vercel Cron 등록·로그와 앱의 실행 기록을 함께 확인해야 예약 실행을 검증한 것입니다.
-
-## 8. 완료 확인과 문제 해결
-
-| 확인/증상 | 조치 |
+| 상태 | 매일 실행 결과 |
 |---|---|
-| 로그인은 되지만 사용 권한 없음 | 해당 Auth UUID를 seo_members에 등록했는지 확인 |
-| 첫 설치 설정 화면 | 예시 값을 본인 Supabase URL·publishable key로 교체 → setup:check → 서버 재시작/재배포 |
-| 이메일 미확인 오류 | Auth 사용자 이메일 확인 절차 또는 관리자 생성 시 확인 상태 점검 |
-| 첫 화면에 브랜드 없음 | 정상 초기 상태. 브랜드 추가 |
-| Google 설정 미완료 | APP_URL, OAuth 변수, 토큰 키, Cron 비밀키와 DB 해시 확인 |
-| redirect_uri_mismatch | 도구 APP_URL과 Google 승인 URI 정확히 일치시키기 |
-| 연결 세션 만료 | 앱의 연결 버튼부터 같은 탭에서 다시 진행 |
-| 도메인 불일치 | 분석 대상·GSC 속성·GA4 웹 스트림 맞추기 |
-| GA4 실시간 있음/일별 없음 | 최근 3일 제외 및 신규 태그의 데이터 생성 시점 확인 |
-| AI 실패 | Gateway 인증·잔액·모델 권한·검색 도구 지원·실행 기록 확인 |
-| 예약 실행 안 됨 | Vercel Cron 등록, CRON_SECRET 해시, 브랜드 체크박스, 요일, 질문 활성 상태 확인 |
-| 시간당 한도 | 수동 진단/Google 확인 한도를 넘었는지 확인 후 다음 시간대 재시도 |
+| `CRON_SECRET` 없음 | 200 `cron_not_configured`, 아무 작업 없음 |
+| 자동 수집을 켠 브랜드 없음 | 200 `no_enabled_schedule`, AI 호출 없음 |
+| 켰지만 Gateway 미연결 | 503 `not_connected`, 수집하지 않음. 연결하거나 자동 수집을 끄세요 |
+| 켰고 잔액 없음 또는 확인 실패 | 402 또는 503, 수집하지 않음 |
 
-배포 전에 테스트·빌드를 실행하세요. 배포 후 로그인, 빈 상태 브랜드 등록, 진단 저장, 비회원 차단, 수집 원문, OAuth 복귀, 실제 방문 수신을 확인합니다. 성공하지 않은 항목은 미검증으로 남깁니다.
+## 기존 설치 업데이트
 
-## 로컬 설치 회귀 검사
+먼저 DB를 백업하고, 아직 적용하지 않은 `supabase/migrations/` 파일만 파일명 순서대로 실행합니다. `supabase-install.sql`은 새 프로젝트용이므로 쓰지 않습니다.
 
-클라우드 프로젝트 없이 검증하려면 [로컬 베타 검사](BETA.md)를 따르세요. 실제 운영 설치 절차와 분리된 임시 DB를 사용합니다.
+| 파일 | 바뀌는 것 |
+|---|---|
+| `20261016154947_seed_brand_keywords.sql` | 브랜드 키워드를 추적 목록에 등록합니다. 편집하거나 중지한 항목은 유지합니다 |
+| `20261115143000_monitor_reap_only.sql` | 끝나지 않은 실행 기록을 정리합니다 |
+| `20261115150000_language_cohorts.sql` | 사이트·질문 언어를 추가합니다. 기존 값은 미지정(`und`)으로 둡니다 |
+| `20261220090000_optional_api_schedule.sql` | 자동 수집을 켜지 않은 설치에서 매일 실행이 조용히 끝나게 합니다 |
 
-기존 설치를 업데이트할 때에는 적용하지 않은 마이그레이션만 적용하세요. `20261016154947_seed_brand_keywords.sql`은 브랜드의 키워드를 추적 목록에 등록하고, 기존에 편집하거나 중지한 항목은 유지합니다.
+마지막 파일을 적용하기 전에도 앱은 동작합니다. 언어를 정하기 전의 API 응답은 "과거 기록 · 언어 미검토"로 남고 새 집계에 합산하지 않습니다.
 
-Vercel CLI가 없는 환경에서는 `npm i -g vercel` 설치를 권장합니다. 배포 단계에서 환경변수 가져오기, 배포, 로그 확인을 에이전트가 수행할 수 있습니다. 로컬 검사만 할 때는 설치하지 않아도 됩니다.
+## 문제 해결
 
-## 다중 엔진·페이지 성과 업그레이드
-
-신규 설치는 `supabase/migrations/`의 **모든 SQL을 파일명 오름차순**으로 적용합니다. 기존 설치는 백업과 적용 이력을 확인하고 미적용 파일만 적용하세요. 새 파일 `20261115143000_monitor_reap_only.sql`, `20261115150000_language_cohorts.sql`은 기존 기록을 삭제하지 않습니다. 브랜드·계정·속성은 시드하지 않습니다.
-
-기존 사이트 언어는 `und`로 남습니다. 브랜드 관리에서 한국어 또는 English를 명시하고, 기존 질문을 사람이 검토하여 수정 저장하면 질문 언어가 확정됩니다. 미지정/불일치 질문은 수집하지 않습니다. 언어가 다른 사이트는 별도 브랜드로 등록하고 각각 질문·Google 속성을 연결하세요. 과거 언어 미확인 응답은 새 언어 cohort에 합산하지 않습니다. 별도 호스트 또는 언어 경로를 등록하세요. Google 일별 요약은 호스트 전체 지표이며 언어 성과로 해석하지 마세요.
-
-AI Gateway는 Gemini와 `openai/gpt-4.1-mini` 접근권한이 필요합니다. 엔진을 하나씩 선택해 같은 질문을 측정합니다. 두 엔진은 두 번의 유료 호출입니다. 자동 예약은 기존 Gemini만 유지합니다. 크레딧 조회 실패/0 이하이면 작업 claim 전에 중단하며 오래된 실행 정리만 수행합니다. 잔액 양수는 요청의 최종 비용을 보증하지 않습니다. 에러에는 제공자 원문·헤더·키를 노출하지 않습니다.
-
-페이지 결과는 Google 연결 메뉴의 페이지 URL 입력으로 조회합니다. AI 인용은 제공자 citation metadata, 문의 클릭은 GA4 `consultation_click`, 리드는 GA4 `generate_lead`의 독립 이벤트 수입니다. 사이트에 두 이벤트를 별도로 구현해야 합니다. 클릭에서 리드를 추정하지 않으며 이 기능은 외부 사이트에 태그를 설치하지 않습니다. 이벤트의 해당 페이지 기준이며 시작 페이지 귀속, 고유 고객 또는 CRM 검증 리드를 의미하지 않습니다. GA4 미연결/실패는 미확인, 성공 0건은 수신 0건입니다.
-
-로컬 검증: `npm test`, `npm run typecheck`, `npm run build`, 선택적으로 `npm run test:db`. 실제 엔진 검색 지원, 비용, citation metadata 형태, OAuth 및 이벤트 수신은 본인 환경의 승인된 소량 테스트로 별도 확인해야 합니다.
+| 증상 | 확인할 것 |
+|---|---|
+| 첫 설치 설정 화면이 계속 나옴 | `.env.local`의 예시 값을 바꿨는지, `setup:check`를 통과하는지, 서버를 다시 시작했는지 |
+| 이메일 또는 비밀번호 오류 | Supabase Users에 사용자가 있는지, 이메일이 확인된 상태인지 |
+| 로그인했지만 "권한 확인이 필요합니다" | 4번의 회원 등록 SQL 결과에 한 줄이 나왔는지 |
+| 로그인 뒤 데이터 오류 | 설치 SQL이 끝까지 성공했는지, **Enable Data API**가 켜져 있는지 |
+| 갑자기 연결되지 않음 | Supabase 무료 프로젝트가 일시 중지되었는지 |
+| 진단 실패: 공개 HTTPS 주소 | 주소가 `https://`인지, 외부에서 열리는지 |
+| 진단 실패: robots.txt | 내 사이트의 `/robots.txt`가 정상 텍스트(200)나 404를 돌려주는지, `BrandSearchOS` 또는 전체 봇을 막고 있는지 |
+| 시간당 한도 | 진단과 AI 실행을 합쳐 한 사람당 시간당 20회입니다. 다음 정각 이후 다시 시도하세요 |
+| API 측정: 연결 안 됨 | 정상입니다. 쓰려면 AI Gateway를 연결하세요 |
+| Google `redirect_uri_mismatch` | `APP_URL`과 Google의 승인된 URI가 글자까지 같은지 |
+| Google 도메인 불일치 | 분석 대상, Search Console 속성, GA4 웹 스트림의 도메인이 맞는지 |
+| GA4 실시간은 있는데 일별이 없음 | 최근 3일은 제외합니다. 새 태그라면 며칠 기다리세요 |
+| 예약 작업 인증 실패(500) | DB에 등록한 해시가 현재 `CRON_SECRET`의 해시인지 |

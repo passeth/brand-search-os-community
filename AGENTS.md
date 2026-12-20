@@ -17,6 +17,9 @@ Read `README.md`, `docs/SETUP.md`, `docs/USER-GUIDE.md`, and `docs/AGENT-GUIDE.m
 - Analysis targets are stored in `seo_brands` through the UI. Do not hardcode a user's company or website in source or migrations.
 - `APP_URL` is the tool's fixed origin, not the analyzed website. OAuth must never trust incoming Host headers for redirect destinations.
 - This is a single-team workspace, not a multi-tenant SaaS. Do not promise customer isolation within one deployment.
+- The default install is GitHub + Supabase + local run + first audit. Deployment, Google, AI Gateway and scheduled collection are opt-in; without them the UI and cron routes must stay quiet and say "not connected".
+- The app covers the first diagnosis and the record/compare step. The repeated improvement work lives in `operating-kit/` as blank templates and prompts. In this public template keep them blank and keep the fictional example labelled. An owner fills in a copy named `my-operating-kit/` in a private repository; never put real company facts in a public one.
+- Agents cannot write app records in this version. Do not work around that with a member password or a service-role key.
 - Preserve membership checks, RLS, encrypted token storage, secret-based worker authentication, domain guards, SSRF protections, quotas, and measurement provenance.
 - Do not auto-enroll arbitrary Auth users, expose service-role keys, disable RLS, or populate fake production data to make the UI appear functional.
 - Read installed Next.js and AI SDK documentation before API changes. Use the lockfile.
