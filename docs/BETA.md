@@ -8,10 +8,10 @@
 
 | 명령 | 확인하는 것 | 필요한 것 |
 |---|---|---|
-| `npm test` | URL·SSRF 방어, 인증, 집계, 설정, 예약 실행의 미연결 처리 | Node.js |
+| `npm test` | URL·SSRF 방어, 인증, 집계, 설정, 예약 실행의 미연결 처리, Treg 측정 스크립트와 결과 가져오기, 운영 키트 점검 | Node.js |
 | `npm run typecheck`, `npm run build` | 설정이 없는 첫 설치 화면을 포함한 빌드 | Node.js |
 | `npm run test:db` | 임시 PostgreSQL에 전체 마이그레이션 적용, RLS, 작업 중복 방지, 버전 관리 | `pg_config`, `initdb`, `pg_ctl`, `psql` |
-| `npm run test:local` | 실제 로컬 Auth와 API로 로그인, 권한, 저장, 미연결 상태, 예약 인증 | Docker, Supabase CLI |
+| `npm run test:local` | 실제 로컬 Auth와 API로 로그인, 권한, 저장, 가상의 Treg 결과 파일 가져오기, 미연결 상태, 예약 인증 | Docker, Supabase CLI |
 
 GitHub Actions의 `Beta installation checks`가 새 체크아웃에서 위 네 가지를 모두 실행합니다.
 
@@ -51,6 +51,7 @@ npm run test:local
 - 클라우드 Supabase 프로젝트에서의 설치와 로그인
 - Vercel 배포와 시간에 따른 예약 실행
 - Google 승인, 속성 선택, 실제 데이터 수신
+- Treg 로그인과 실제 유료 측정 (검사는 `tests/fixtures/fake-treg.mjs`라는 대역 프로그램을 씁니다)
 - AI Gateway의 권한, 잔액, 실제 모델 답변
 
 문제를 제보할 때는 Node와 OS 버전, 실패한 단계, 비밀값을 지운 오류 메시지를 GitHub Issue에 남겨 주세요. 환경 파일, 토큰, 개인정보는 첨부하지 마세요.
