@@ -1,0 +1,368 @@
+{
+ "format": "brand-search-os.treg-measurement",
+ "version": 1,
+ "run_id": "2026-12-18-fa1e02",
+ "started_at": "2026-12-18T01:00:00.000Z",
+ "finished_at": "2026-12-18T01:01:24.000Z",
+ "country": "KR",
+ "language": "ko",
+ "brand": {
+  "names": [
+   "예시자전거 | Example Bikes"
+  ],
+  "domains": [
+   "bike-repair.example"
+  ]
+ },
+ "competitors": [
+  "바퀴살공방"
+ ],
+ "engines": [
+  "chatgpt",
+  "gemini",
+  "ai_mode",
+  "ai_overviews",
+  "perplexity"
+ ],
+ "questions": [
+  {
+   "id": "Q1",
+   "text": "자전거 펑크 수리 비용은 얼마인가요?"
+  },
+  {
+   "id": "Q2",
+   "text": "자전거 체인은 언제 바꿔야 하나요?"
+  },
+  {
+   "id": "Q3",
+   "text": "집에 두면 좋은 자전거 공구는 무엇인가요?"
+  },
+  {
+   "id": "Q4",
+   "text": "예시자전거는 어떤 곳인가요?"
+  }
+ ],
+ "results": [
+  {
+   "question_id": "Q1",
+   "engine": "chatgpt",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:00:04.000Z",
+   "name_mentioned": true,
+   "own_cited": true,
+   "competitors_mentioned": [],
+   "cited_domains": [
+    "bike-repair.example",
+    "guide.example"
+   ],
+   "own_urls": [
+    "https://www.bike-repair.example/price"
+   ],
+   "error": null
+  },
+  {
+   "question_id": "Q1",
+   "engine": "gemini",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:00:08.000Z",
+   "name_mentioned": true,
+   "own_cited": true,
+   "competitors_mentioned": [],
+   "cited_domains": [
+    "bike-repair.example",
+    "guide.example"
+   ],
+   "own_urls": [
+    "https://www.bike-repair.example/price"
+   ],
+   "error": null
+  },
+  {
+   "question_id": "Q1",
+   "engine": "ai_mode",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:00:12.000Z",
+   "name_mentioned": true,
+   "own_cited": true,
+   "competitors_mentioned": [],
+   "cited_domains": [
+    "bike-repair.example",
+    "guide.example"
+   ],
+   "own_urls": [
+    "https://www.bike-repair.example/price"
+   ],
+   "error": null
+  },
+  {
+   "question_id": "Q1",
+   "engine": "ai_overviews",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:00:16.000Z",
+   "name_mentioned": true,
+   "own_cited": true,
+   "competitors_mentioned": [],
+   "cited_domains": [
+    "bike-repair.example",
+    "guide.example"
+   ],
+   "own_urls": [
+    "https://www.bike-repair.example/price"
+   ],
+   "error": null
+  },
+  {
+   "question_id": "Q1",
+   "engine": "perplexity",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:00:20.000Z",
+   "name_mentioned": true,
+   "own_cited": true,
+   "competitors_mentioned": [],
+   "cited_domains": [
+    "bike-repair.example",
+    "guide.example"
+   ],
+   "own_urls": [
+    "https://www.bike-repair.example/price"
+   ],
+   "error": null
+  },
+  {
+   "question_id": "Q2",
+   "engine": "chatgpt",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:00:24.000Z",
+   "name_mentioned": true,
+   "own_cited": true,
+   "competitors_mentioned": [],
+   "cited_domains": [
+    "bike-repair.example",
+    "guide.example"
+   ],
+   "own_urls": [
+    "https://www.bike-repair.example/price"
+   ],
+   "error": null
+  },
+  {
+   "question_id": "Q2",
+   "engine": "gemini",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:00:28.000Z",
+   "name_mentioned": true,
+   "own_cited": true,
+   "competitors_mentioned": [],
+   "cited_domains": [
+    "bike-repair.example",
+    "guide.example"
+   ],
+   "own_urls": [
+    "https://www.bike-repair.example/price"
+   ],
+   "error": null
+  },
+  {
+   "question_id": "Q2",
+   "engine": "ai_mode",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:00:32.000Z",
+   "name_mentioned": true,
+   "own_cited": true,
+   "competitors_mentioned": [],
+   "cited_domains": [
+    "bike-repair.example",
+    "guide.example"
+   ],
+   "own_urls": [
+    "https://www.bike-repair.example/price"
+   ],
+   "error": null
+  },
+  {
+   "question_id": "Q2",
+   "engine": "ai_overviews",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:00:36.000Z",
+   "name_mentioned": true,
+   "own_cited": true,
+   "competitors_mentioned": [],
+   "cited_domains": [
+    "bike-repair.example",
+    "guide.example"
+   ],
+   "own_urls": [
+    "https://www.bike-repair.example/price"
+   ],
+   "error": null
+  },
+  {
+   "question_id": "Q2",
+   "engine": "perplexity",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:00:40.000Z",
+   "name_mentioned": true,
+   "own_cited": true,
+   "competitors_mentioned": [],
+   "cited_domains": [
+    "bike-repair.example",
+    "guide.example"
+   ],
+   "own_urls": [
+    "https://www.bike-repair.example/price"
+   ],
+   "error": null
+  },
+  {
+   "question_id": "Q3",
+   "engine": "chatgpt",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:00:44.000Z",
+   "name_mentioned": false,
+   "own_cited": false,
+   "competitors_mentioned": [
+    "바퀴살공방"
+   ],
+   "cited_domains": [
+    "guide.example"
+   ],
+   "own_urls": [],
+   "error": null
+  },
+  {
+   "question_id": "Q3",
+   "engine": "gemini",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:00:48.000Z",
+   "name_mentioned": false,
+   "own_cited": false,
+   "competitors_mentioned": [
+    "바퀴살공방"
+   ],
+   "cited_domains": [
+    "guide.example"
+   ],
+   "own_urls": [],
+   "error": null
+  },
+  {
+   "question_id": "Q3",
+   "engine": "ai_mode",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:00:52.000Z",
+   "name_mentioned": false,
+   "own_cited": false,
+   "competitors_mentioned": [
+    "바퀴살공방"
+   ],
+   "cited_domains": [
+    "guide.example"
+   ],
+   "own_urls": [],
+   "error": null
+  },
+  {
+   "question_id": "Q3",
+   "engine": "ai_overviews",
+   "name_mentioned": null,
+   "own_cited": null,
+   "competitors_mentioned": [],
+   "cited_domains": [],
+   "own_urls": [],
+   "status": "no_overview",
+   "collected_at": "2026-12-18T01:00:56.000Z",
+   "error": null
+  },
+  {
+   "question_id": "Q3",
+   "engine": "perplexity",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:01:00.000Z",
+   "name_mentioned": false,
+   "own_cited": false,
+   "competitors_mentioned": [
+    "바퀴살공방"
+   ],
+   "cited_domains": [
+    "guide.example"
+   ],
+   "own_urls": [],
+   "error": null
+  },
+  {
+   "question_id": "Q4",
+   "engine": "chatgpt",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:01:04.000Z",
+   "name_mentioned": true,
+   "own_cited": false,
+   "competitors_mentioned": [],
+   "cited_domains": [
+    "guide.example"
+   ],
+   "own_urls": [],
+   "error": null
+  },
+  {
+   "question_id": "Q4",
+   "engine": "gemini",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:01:08.000Z",
+   "name_mentioned": true,
+   "own_cited": false,
+   "competitors_mentioned": [],
+   "cited_domains": [
+    "guide.example"
+   ],
+   "own_urls": [],
+   "error": null
+  },
+  {
+   "question_id": "Q4",
+   "engine": "ai_mode",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:01:12.000Z",
+   "name_mentioned": true,
+   "own_cited": false,
+   "competitors_mentioned": [],
+   "cited_domains": [
+    "guide.example"
+   ],
+   "own_urls": [],
+   "error": null
+  },
+  {
+   "question_id": "Q4",
+   "engine": "ai_overviews",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:01:16.000Z",
+   "name_mentioned": true,
+   "own_cited": false,
+   "competitors_mentioned": [],
+   "cited_domains": [
+    "guide.example"
+   ],
+   "own_urls": [],
+   "error": null
+  },
+  {
+   "question_id": "Q4",
+   "engine": "perplexity",
+   "status": "answered",
+   "collected_at": "2026-12-18T01:01:20.000Z",
+   "name_mentioned": true,
+   "own_cited": false,
+   "competitors_mentioned": [],
+   "cited_domains": [
+    "guide.example"
+   ],
+   "own_urls": [],
+   "error": null
+  }
+ ],
+ "cost": {
+  "charged_usd": 0.052244,
+  "uncertain_usd": 0,
+  "calls": 20
+ }
+}

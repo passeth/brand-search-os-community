@@ -126,5 +126,39 @@ do $$declare i integer;begin
  for i in 1..20 loop if not public.seo_reserve_audit() then raise exception 'Quota rejected early';end if;end loop;
  if public.seo_reserve_audit() then raise exception 'Quota overflow allowed';end if;
 end$$;
+-- Imported Treg results: members only, one row per run, never an observation.
+insert into public.seo_measurements(brand_id,run_id,content_hash,finished_at,payload) values
+ ('10000000-0000-0000-0000-000000000001','2030-01-31-a1b2c3',repeat('a',64),now(),'{"format":"brand-search-os.treg-measurement","run_id":"2030-01-31-a1b2c3"}');
+do $$begin
+ if (select source||':'||imported_by::text from public.seo_measurements)<>'treg:00000000-0000-0000-0000-000000000001' then raise exception 'Source label or importer missing'; end if;
+ if exists(select 1 from public.seo_observations where source_kind not in ('manual','model_api')) then raise exception 'Import reached observations'; end if;
+ begin
+  insert into public.seo_measurements(brand_id,run_id,content_hash,finished_at,payload) select brand_id,run_id,content_hash,finished_at,payload from public.seo_measurements;
+  raise exception 'Duplicate run stored';
+ exception when unique_violation then null;end;
+ begin
+  insert into public.seo_measurements(brand_id,run_id,content_hash,finished_at,payload) values('10000000-0000-0000-0000-000000000001','2030-01-31-b1b2c3',repeat('b',64),now(),'{}');
+  raise exception 'Unlabelled payload stored';
+ exception when check_violation then null;end;
+ begin
+  insert into public.seo_measurements(brand_id,source,run_id,content_hash,finished_at,payload) values('10000000-0000-0000-0000-000000000001','manual','2030-01-31-c1b2c3',repeat('c',64),now(),'{"format":"brand-search-os.treg-measurement","run_id":"2030-01-31-c1b2c3"}');
+  raise exception 'Another source label stored';
+ exception when check_violation then null;end;
+end$$;
+set request.jwt.claim.sub='00000000-0000-0000-0000-000000000002';
+do $$declare n integer;begin
+ if (select count(*) from public.seo_measurements)<>0 then raise exception 'Nonmember read measurements'; end if;
+ update public.seo_measurements set run_id=run_id;get diagnostics n=row_count;if n<>0 then raise exception 'Nonmember changed measurements'; end if;
+ delete from public.seo_measurements;get diagnostics n=row_count;if n<>0 then raise exception 'Nonmember deleted measurements'; end if;
+ begin
+  insert into public.seo_measurements(brand_id,run_id,content_hash,finished_at,payload) values('10000000-0000-0000-0000-000000000001','2030-01-31-d1b2c3',repeat('d',64),now(),'{"format":"brand-search-os.treg-measurement","run_id":"2030-01-31-d1b2c3"}');
+  raise exception 'Nonmember stored a measurement';
+ exception when insufficient_privilege then null;end;
+end$$;
+reset role;
+set role anon;
+do $$begin
+ begin perform 1 from public.seo_measurements;raise exception 'Anonymous read allowed';exception when insufficient_privilege then null;end;
+end$$;
 reset role;
 rollback;

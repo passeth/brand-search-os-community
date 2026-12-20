@@ -10,7 +10,7 @@ assert.equal(app.NEXT_PUBLIC_SUPABASE_URL,api.origin);
 for(const key of ['AI_GATEWAY_API_KEY','VERCEL_OIDC_TOKEN','OPENAI_API_KEY','GOOGLE_GENERATIVE_AI_API_KEY'])assert.ok(!app[key]&&!process.env[key],'Provider credentials must be absent in this isolated smoke test');
 const admin=createClient(api.origin,env.SERVICE_ROLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}});
 const userClient=()=>createClient(api.origin,env.ANON_KEY!,{auth:{persistSession:false,autoRefreshToken:false}});
-const users:string[]=[];let brandId:string|undefined;
+const users:string[]=[];let brandId:string|undefined,bikeId:string|undefined;
 function check<T extends {error:unknown}>(r:T):T {if(r.error)throw new Error('Local Supabase operation failed: '+JSON.stringify(r.error));return r;}
 const total=check(await admin.from('seo_brands').select('id',{head:true,count:'exact'})).count;
 assert.equal(total,0,'Use a fresh test database, not an existing workspace');
@@ -35,6 +35,17 @@ try{
  const strategy=await post('strategy',{brandId});assert.equal(strategy.status,200,await strategy.text());
  assert.equal(check(await member.client.from('seo_strategies').select('*').eq('brand_id',brandId!)).data!.length,1);
  const optimization=await post('optimize',{brandId,text:'# Fixture\nThis is local synthetic test content.'});assert.equal(optimization.status,200,await optimization.text());
+ // Invented result files: the same file twice, another brand's file, a nonmember and an oversized body.
+ const bikes=check(await member.client.from('seo_brands').insert({name:'Fictional bikes',language:'ko',domain:'https://www.bike-repair.example'}).select().single()).data;bikeId=bikes.id;
+ const measured=[1,2].map(n=>readFileSync(`tests/fixtures/treg-result-${n}.json`,'utf8'));
+ const upload=(brand:string,body:string,token=member.token)=>fetch(`${origin.origin}/api/measurements?brand=${brand}`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body});
+ for(const [file,code,state] of [[measured[0],201,'created'],[measured[1],201,'created'],[measured[1],200,'unchanged']] as const){const r=await upload(bikes.id,file);assert.equal(r.status,code);assert.equal((await r.json()).status,state);}
+ assert.equal((await upload(brandId!,measured[0])).status,400,'A file about another domain must be refused');
+ assert.equal((await upload(bikes.id,measured[0],other.token)).status,403);
+ assert.equal((await upload(bikes.id,' '.repeat(1024*1024+1))).status,413);
+ assert.equal(check(await member.client.from('seo_measurements').select('source,run_id').eq('brand_id',bikes.id)).data!.length,2);
+ assert.equal(check(await other.client.from('seo_measurements').select('run_id')).data!.length,0,'Nonmember must not read imported results');
+ assert.equal(check(await member.client.from('seo_observations').select('id').eq('brand_id',bikes.id)).data!.length,0,'Imported results must stay out of the answer records');
  check(await member.client.from('seo_tasks').insert({brand_id:brandId,title:'Fixture task',detail:'Test',priority:'P1',category:'SEO',evidence:'Synthetic'}));
  check(await member.client.from('seo_tasks').update({status:'done'}).eq('brand_id',brandId!));
  const content=check(await member.client.from('seo_contents').insert({brand_id:brandId,title:'Fixture',body:'Old',status:'approved'}).select().single()).data;
@@ -67,9 +78,10 @@ try{
  assert.equal(check(await userClient().rpc('seo_reap_monitor_runs',{p_secret:app.CRON_SECRET})).data,0,'Cleanup-only RPC remains idempotent');
  assert.equal((await fetch(origin.origin+'/api/cron/google')).status,401);
  const google=await fetch(origin.origin+'/api/cron/google',{headers:{Authorization:`Bearer ${app.CRON_SECRET}`}});assert.equal(google.status,200,await google.text());
- console.log('PASS real local Auth sign-in, membership/RLS, brand keywords, Next API authorization, fixture-backed strategy, optimization, task/content persistence, versions, not-connected AI status, quiet idle worker, fail-closed worker with an enabled schedule, no new claims, authenticated stale cleanup and empty Google worker.');
+ console.log('PASS real local Auth sign-in, membership/RLS, brand keywords, Next API authorization, fixture-backed strategy, optimization, Treg result import (valid, repeated, wrong brand, nonmember, oversized), task/content persistence, versions, not-connected AI status, quiet idle worker, fail-closed worker with an enabled schedule, no new claims, authenticated stale cleanup and empty Google worker.');
  console.log('Not tested: external AI/Google, live site crawl, browser login, remote deployment or time-triggered scheduling.');
 }finally{
+ if(bikeId)await admin.from('seo_brands').delete().eq('id',bikeId);
  if(brandId){
   await admin.from('seo_observations').delete().eq('brand_id',brandId);
   await admin.from('seo_monitor_runs').delete().eq('brand_id',brandId);

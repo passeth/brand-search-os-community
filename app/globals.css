@@ -543,3 +543,17 @@ textarea { resize: vertical; min-height: 88px; line-height: 1.8; }
 
 /* Measured search evidence, sharing the workspace's Slush tokens. */
 .search-intelligence{margin:24px 0}.intelligence-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--border,#ddd);border-bottom:1px solid var(--border,#ddd)}.intelligence-metrics>div{padding:24px;display:flex;flex-direction:column;gap:10px;border-right:1px solid var(--border,#ddd)}.intelligence-metrics strong{font-size:clamp(24px,2.4vw,38px);letter-spacing:-.04em}.intelligence-metrics small,.intelligence-metrics span{color:var(--muted,#666);font-size:12px}.question-insight{padding:18px 0;border-bottom:1px solid var(--border,#ddd);margin-bottom:12px}.question-insight summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer}.question-insight summary b{flex:1}.source-evidence{padding:14px 0;border-bottom:1px solid var(--border,#ddd);display:grid;gap:8px;overflow-wrap:anywhere}.source-evidence a{color:var(--ink,#171717);text-decoration:underline}.source-evidence blockquote{margin:0;border-left:3px solid var(--ink,#171717);padding:8px 12px;background:var(--lavender,#e9ccff);line-height:1.7;font-size:13px}.domain-list{display:block;font-weight:400;margin-top:6px}.search-attribution{width:100%;border:0;margin-top:12px;min-height:80px}.observation-evidence details{margin:16px 0}.observation-evidence .answer{max-height:500px;overflow:auto}.observation-evidence ul{padding-left:20px}.question-insight .chips{flex-wrap:wrap}@media(max-width:900px){.intelligence-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:500px){.intelligence-metrics>div{padding:16px}.question-insight summary{align-items:flex-start;flex-direction:column}.search-intelligence .panel-heading{align-items:stretch}.search-intelligence .toolbar-actions{flex-wrap:wrap}.search-intelligence select{max-width:100%}}
+
+/* Imported Treg results and the advanced API section. */
+.treg-upload { display: flex; align-items: flex-end; gap: var(--space-4); padding: 0 var(--space-6) var(--space-5); }
+.treg-upload label { flex: 1; min-width: 0; margin: 0; }
+.treg-upload input[type=file] { padding: var(--space-2) var(--space-3); }
+.treg-upload .button { flex: none; }
+.treg-panel .notice ul { margin: var(--space-2) 0 0; padding-left: var(--space-5); }
+.treg-panel caption { padding: var(--space-3) var(--space-5); text-align: left; color: var(--muted); font-size: var(--text-xs); }
+.treg-panel details { margin-bottom: var(--space-4); font-size: var(--text-sm); line-height: 1.9; }
+.treg-panel summary, .advanced-api>summary { cursor: pointer; font-weight: 700; }
+.treg-sources { columns: 2; padding-left: var(--space-5); overflow-wrap: anywhere; }
+.api-box { display: grid; gap: var(--space-3); margin: var(--space-4) 0; font-size: var(--text-sm); line-height: 1.8; }
+.api-box .method-note { margin: 0; }
+@media (max-width: 760px) { .treg-upload { flex-direction: column; align-items: stretch; } .treg-sources { columns: 1; } }
